@@ -49,7 +49,7 @@ const search = ref(props.filters.search || '');
 const performSearch = debounce((value: string) => {
     router.get(
         index.url({ mergeQuery: {} }),
-        { search: value || undefined },
+        { search: value || undefined, page: 1 },
         { preserveState: true, preserveScroll: true }
     );
 }, 300);
