@@ -94,48 +94,86 @@ class UserPreferencesService
 
     /**
      * Sync the columns from the model with the user's preferences, ensuring model columns are leading.
+     * Columns the user already has keep their saved order. A column that is new in getPageColumns()
+     * is inserted beside the neighbour it was added next to, instead of always being appended.
      */
     private static function syncModelColumns(array $modelColumns, $userColumns): array
     {
-        // Extract keys from model columns
-        $modelColumnKeys = array_column($modelColumns, 'key');
-
-        // Build a map of model columns by key for quick lookup
         $modelColumnsByKey = [];
+        $modelColumnKeys = [];
 
         foreach ($modelColumns as $col) {
+            if (!is_array($col) || !isset($col['key'])) {
+                continue;
+            }
+
+            if (!isset($modelColumnsByKey[$col['key']])) {
+                $modelColumnKeys[] = $col['key'];
+            }
+
             $modelColumnsByKey[$col['key']] = $col;
         }
 
-        // Build a map of user columns by key for quick lookup
         $userColumnsByKey = [];
-        $userColumnOrder = [];
+        $orderedKeys = [];
 
         if (is_array($userColumns)) {
             foreach ($userColumns as $col) {
-                if (is_array($col) && isset($col['key']) && in_array($col['key'], $modelColumnKeys)) {
+                if (is_array($col) && isset($col['key']) && isset($modelColumnsByKey[$col['key']]) && !isset($userColumnsByKey[$col['key']])) {
                     $userColumnsByKey[$col['key']] = $col;
-                    $userColumnOrder[] = $col['key'];
+                    $orderedKeys[] = $col['key'];
                 }
             }
         }
 
-        $syncedColumns = [];
-
-        // First, add columns in the order from user preferences, if they exist in the model
-        foreach ($userColumnOrder as $key) {
-            if (isset($modelColumnsByKey[$key])) {
-                $syncedColumns[] = array_merge($userColumnsByKey[$key], $modelColumnsByKey[$key]);
+        foreach ($modelColumnKeys as $index => $key) {
+            if (isset($userColumnsByKey[$key])) {
+                continue;
             }
+
+            $insertAt = self::indexForNewColumn($modelColumnKeys, $index, $orderedKeys);
+            array_splice($orderedKeys, $insertAt, 0, [$key]);
         }
 
-        // Then, append any new model columns not present in user preferences
-        foreach ($modelColumnKeys as $key) {
-            if (!in_array($key, $userColumnOrder)) {
+        $syncedColumns = [];
+
+        foreach ($orderedKeys as $key) {
+            if (isset($userColumnsByKey[$key])) {
+                $syncedColumns[] = array_merge($modelColumnsByKey[$key], $userColumnsByKey[$key]);
+            } else {
                 $syncedColumns[] = $modelColumnsByKey[$key];
             }
         }
 
         return $syncedColumns;
+    }
+
+    /**
+     * Index at which a column from getPageColumns() should be inserted into the saved order.
+     * Place it directly after the closest preceding column the user already has, so a column
+     * added between two existing columns lands between them. A column added at the front is
+     * placed directly before the closest following saved column.
+     */
+    private static function indexForNewColumn(array $modelColumnKeys, int $modelIndex, array $orderedKeys): int
+    {
+        $positionByKey = array_flip($orderedKeys);
+
+        for ($i = $modelIndex - 1; $i >= 0; $i--) {
+            $neighbour = $modelColumnKeys[$i];
+
+            if (isset($positionByKey[$neighbour])) {
+                return $positionByKey[$neighbour] + 1;
+            }
+        }
+
+        for ($i = $modelIndex + 1, $count = count($modelColumnKeys); $i < $count; $i++) {
+            $neighbour = $modelColumnKeys[$i];
+
+            if (isset($positionByKey[$neighbour])) {
+                return $positionByKey[$neighbour];
+            }
+        }
+
+        return count($orderedKeys);
     }
 }
