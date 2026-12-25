@@ -4,7 +4,7 @@
 		{
 			"type": "shell",
 			"label": "Serve",
-			"command": "composer run dev",
+			"command": "php artisan dev",
 			"runOptions": {
 				"runOn": "folderOpen",
 			},

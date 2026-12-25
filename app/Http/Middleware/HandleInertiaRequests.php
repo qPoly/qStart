@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Organisation;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,15 +36,18 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user()
+                'organisations' => $user && $user->can('manage organisations') ? Organisation::orderBy('name')->get(['id', 'name']) : null,
+                'user' => $user
                     ? array_merge(
-                        $request->user()->only('id', 'name', 'email', 'avatar'),
+                        $user->load('organisation:id,name')->only('id',  'name', 'email', 'avatar', 'organisation'),
                         [
-                            'permissions' => $request->user()->getAllPermissions()->pluck('name')->toArray(),
+                            'permissions' => $user->getAllPermissions()->pluck('name')->toArray(),
                         ]
                     )
                     : null,

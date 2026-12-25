@@ -2,10 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\PermissionRegistrar;
 
 class RolesAndPermissionsSeeder extends Seeder
 {
@@ -15,26 +16,50 @@ class RolesAndPermissionsSeeder extends Seeder
     public function run(): void
     {
         // Flush cache
-        app()->make(PermissionRegistrar::class)->forgetCachedPermissions();
+        Artisan::call('permission:cache-reset');
 
-        // Create manager permissions
-        $managerPermissions = [
-            'user.read',
-            'user.create',
-            'user.update',
-            'user.delete',
-
-            'user.assign.role',
+        // Define permissions per role
+        $rolesAndPermissions = [
+            'admin' => [
+                'manage users',
+                'manage organisations',
+            ],
+            'user' => [
+                'manage users',
+            ],
         ];
 
-        foreach ($managerPermissions as $permission) {
-            Permission::firstOrCreate(['name' => $permission]);
+        // Create roles and assign permissions
+        foreach ($rolesAndPermissions as $role => $permissions) {
+            foreach ($permissions as $permission) {
+                Permission::firstOrCreate(['name' => $permission]);
+            }
+
+            $role = Role::firstOrCreate(['name' => $role]);
+            $role->syncPermissions($permissions);
         }
 
-        // Create roles and assign existing permissions
-        $managerRole = Role::firstOrCreate(['name' => 'Manager']);
-        $managerRole->givePermissionTo($managerPermissions);
+        // Remove permissions that are not attached to a role
+        $permissions = Permission::all();
 
-        Role::firstOrCreate(['name' => 'Medewerker']);
+        foreach ($permissions as $permission) {
+            if ($permission->roles->isEmpty()) {
+                $permission->delete();
+            }
+        }
+
+        // Make sure that user "info@qpoly.nl" has the admin role
+        $user = User::where('email', 'info@qpoly.nl')->first();
+
+        if ($user) {
+            $user->assignRole('admin');
+        }
+
+        // Make sure that every user without a role, gets the user role
+        $users = User::whereDoesntHave('roles')->get();
+
+        foreach ($users as $user) {
+            $user->assignRole('user');
+        }
     }
 }
