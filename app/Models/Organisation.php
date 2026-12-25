@@ -2,21 +2,18 @@
 
 namespace App\Models;
 
+use Database\Factories\OrganisationFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+#[Fillable(['name', 'logo_path'])]
 class Organisation extends Model
 {
-    /** @use HasFactory<\Database\Factories\OrganisationFactory> */
-    use HasFactory;
-    use SoftDeletes;
-
-    protected $fillable = [
-        'name',
-        'logo_path',
-    ];
+    /** @use HasFactory<OrganisationFactory> */
+    use HasFactory, SoftDeletes;
 
     public function users(): HasMany
     {

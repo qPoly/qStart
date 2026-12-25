@@ -6,9 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import AuthLayout from '@/layouts/AuthLayout.vue';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
+
+defineOptions({
+    layout: {
+        title: 'Wachtwoord vergeten',
+        description: 'Vul je e-mailadres in om een link voor het opnieuw instellen van je wachtwoord te ontvangen',
+    },
+});
 
 defineProps<{
     status?: string;
@@ -16,34 +22,32 @@ defineProps<{
 </script>
 
 <template>
-    <AuthLayout title="Wachtwoord vergeten" description="Voer je e-mailadres in om een wachtwoord reset link te ontvangen">
 
-        <Head title="Wachtwoord vergeten" />
+    <Head title="Wachtwoord vergeten" />
 
-        <div v-if="status" class="mb-4 text-center text-sm font-medium text-green-600">
-            {{ status }}
-        </div>
+    <div v-if="status" class="mb-4 text-center text-sm font-medium text-green-600">
+        {{ status }}
+    </div>
 
-        <div class="space-y-6">
-            <Form v-bind="email.form()" v-slot="{ errors, processing }">
-                <div class="grid gap-2">
-                    <Label for="email">E-mailadres</Label>
-                    <Input id="email" type="email" name="email" autocomplete="off" autofocus placeholder="email@voorbeeld.nl" />
-                    <InputError :message="errors.email" />
-                </div>
-
-                <div class="my-6 flex items-center justify-start">
-                    <Button class="w-full" :disabled="processing" data-test="email-password-reset-link-button">
-                        <Spinner v-if="processing" />
-                        Stuur wachtwoord reset link
-                    </Button>
-                </div>
-            </Form>
-
-            <div class="space-x-1 text-center text-sm text-muted-foreground">
-                <span>Of ga terug naar</span>
-                <TextLink :href="login()">inloggen</TextLink>
+    <div class="space-y-6">
+        <Form v-bind="email.form()" v-slot="{ errors, processing }">
+            <div class="grid gap-2">
+                <Label for="email">E-mailadres</Label>
+                <Input id="email" type="email" name="email" autocomplete="off" v-focus placeholder="email@voorbeeld.nl" />
+                <InputError :message="errors.email" />
             </div>
+
+            <div class="my-6 flex items-center justify-start">
+                <Button class="w-full" :disabled="processing" data-test="email-password-reset-link-button">
+                    <Spinner v-if="processing" />
+                    Stuur herstellink
+                </Button>
+            </div>
+        </Form>
+
+        <div class="space-x-1 text-center text-sm text-muted-foreground">
+            <span>Of ga terug naar</span>
+            <TextLink :href="login()">inloggen</TextLink>
         </div>
-    </AuthLayout>
+    </div>
 </template>

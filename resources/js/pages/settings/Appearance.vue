@@ -2,29 +2,28 @@
 import { Head } from '@inertiajs/vue3';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import Heading from '@/components/Heading.vue';
-import AppLayout from '@/layouts/AppLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
-import type { BreadcrumbItem } from '@/types';
+import { edit } from '@/routes/appearance';
 
-const title = 'Weergave-instellingen';
-
-const breadcrumbItems: BreadcrumbItem[] = [
-    {
-        title: title,
+defineOptions({
+    layout: {
+        breadcrumbs: [
+            {
+                title: 'Weergave-instellingen',
+                href: edit(),
+            },
+        ],
     },
-];
+});
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
 
-        <Head :title="title" />
+    <Head title="Weergave-instellingen" />
 
-        <SettingsLayout>
-            <div class="space-y-6">
-                <Heading variant="small" title="Weergave-instellingen" description="Werk de weergave-instellingen van je account bij" />
-                <AppearanceTabs />
-            </div>
-        </SettingsLayout>
-    </AppLayout>
+    <h1 class="sr-only">Weergave-instellingen</h1>
+
+    <div class="space-y-6">
+        <Heading variant="small" title="Weergave-instellingen" description="Pas de weergave van je account aan" />
+        <AppearanceTabs />
+    </div>
 </template>

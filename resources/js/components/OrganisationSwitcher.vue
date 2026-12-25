@@ -4,7 +4,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/c
 import { switchMethod } from '@/routes/organisations';
 import { Organisation, User } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { ChevronsUpDown } from 'lucide-vue-next';
+import { ChevronsUpDown } from '@lucide/vue';
 
 const page = usePage();
 const user = page.props.auth.user as User;

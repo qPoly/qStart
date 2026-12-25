@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
 import { Label } from './ui/label';
-import { Image, Trash2 } from 'lucide-vue-next';
+import { Image, Trash2 } from '@lucide/vue';
 
 interface Props {
     name: string;

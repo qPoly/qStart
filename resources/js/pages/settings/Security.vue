@@ -6,64 +6,66 @@ import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/AppLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
-import type { BreadcrumbItem } from '@/types';
+import { edit } from '@/routes/security';
 
-const title = 'Wachtwoord';
+// oxfmt-ignore
+type Props = {
+    passwordRules: string;
+};
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: title,
+const props = defineProps<Props>();
+
+defineOptions({
+    layout: {
+        breadcrumbs: [
+            {
+                title: 'Beveiligingsinstellingen',
+                href: edit(),
+            },
+        ],
     },
-];
+});
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
 
-        <Head :title="title" />
+    <Head title="Beveiligingsinstellingen" />
 
-        <SettingsLayout>
-            <div class="space-y-6">
-                <Heading variant="small" title="Wachtwoord bijwerken" description="Zorg ervoor dat je account een lang, willekeurig wachtwoord gebruikt om veilig te blijven" />
+    <h1 class="sr-only">Beveiligingsinstellingen</h1>
 
-                <Form v-bind="SecurityController.update.form()" :options="{
-                    preserveScroll: true,
-                }" reset-on-success :reset-on-error="[
-                    'password',
-                    'password_confirmation',
-                    'current_password',
-                ]" class="space-y-6" v-slot="{ errors, processing, recentlySuccessful }">
-                    <div class="grid gap-2">
-                        <Label for="current_password">Huidig wachtwoord</Label>
-                        <PasswordInput id="current_password" name="current_password" class="mt-1 block w-full" autocomplete="current-password" placeholder="Huidig wachtwoord" />
-                        <InputError :message="errors.current_password" />
-                    </div>
+    <div class="space-y-6">
+        <Heading variant="small" title="Wachtwoord wijzigen" description="Gebruik een lang, willekeurig wachtwoord om je account veilig te houden" />
 
-                    <div class="grid gap-2">
-                        <Label for="password">Nieuw wachtwoord</Label>
-                        <PasswordInput id="password" name="password" class="mt-1 block w-full" autocomplete="new-password" placeholder="Nieuw wachtwoord" />
-                        <InputError :message="errors.password" />
-                    </div>
-
-                    <div class="grid gap-2">
-                        <Label for="password_confirmation">Bevestig wachtwoord</Label>
-                        <PasswordInput id="password_confirmation" name="password_confirmation" class="mt-1 block w-full" autocomplete="new-password" placeholder="Bevestig wachtwoord" />
-                        <InputError :message="errors.password_confirmation" />
-                    </div>
-
-                    <div class="flex items-center gap-4">
-                        <Button :disabled="processing" data-test="update-password-button">Wachtwoord opslaan</Button>
-
-                        <Transition enter-active-class="transition ease-in-out" enter-from-class="opacity-0" leave-active-class="transition ease-in-out" leave-to-class="opacity-0">
-                            <p v-show="recentlySuccessful" class="text-sm text-neutral-600">
-                                Opgeslagen.
-                            </p>
-                        </Transition>
-                    </div>
-                </Form>
+        <Form v-bind="SecurityController.update.form()" :options="{
+            preserveScroll: true,
+        }" reset-on-success :reset-on-error="[
+                'password',
+                'password_confirmation',
+                'current_password',
+            ]" class="space-y-6" v-slot="{ errors, processing }">
+            <div class="grid gap-2">
+                <Label for="current_password">Huidig wachtwoord</Label>
+                <PasswordInput id="current_password" name="current_password" class="mt-1 block w-full" autocomplete="current-password" placeholder="Huidig wachtwoord" />
+                <InputError :message="errors.current_password" />
             </div>
-        </SettingsLayout>
-    </AppLayout>
+
+            <div class="grid gap-2">
+                <Label for="password">Nieuw wachtwoord</Label>
+                <PasswordInput id="password" name="password" class="mt-1 block w-full" autocomplete="new-password" placeholder="Nieuw wachtwoord" :passwordrules="props.passwordRules" />
+                <InputError :message="errors.password" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="password_confirmation">Bevestig wachtwoord</Label>
+                <PasswordInput id="password_confirmation" name="password_confirmation" class="mt-1 block w-full" autocomplete="new-password" placeholder="Bevestig wachtwoord" :passwordrules="props.passwordRules" />
+                <InputError :message="errors.password_confirmation" />
+            </div>
+
+            <div class="flex items-center gap-4">
+                <Button :disabled="processing" data-test="update-password-button">
+                    Opslaan
+                </Button>
+            </div>
+        </Form>
+    </div>
 </template>

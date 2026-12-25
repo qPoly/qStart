@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Checkbox } from '@/components/ui/checkbox';
-import { GripVertical, Settings } from 'lucide-vue-next';
+import { GripVertical, Settings } from '@lucide/vue';
 import { UserPreferences } from '@/types';
 import Select from './ui/select/Select.vue';
 import draggable from 'vuedraggable'

@@ -19,25 +19,34 @@ class RolesAndPermissionsSeeder extends Seeder
         Artisan::call('permission:cache-reset');
 
         // Define permissions per role
-        $adminPermissions = [
-            'manage users',
-            'manage organisations',
+        $rolesAndPermissions = [
+            'admin' => [
+                'manage users',
+                'manage organisations',
+            ],
+            'user' => [
+                'manage users',
+            ],
         ];
-
-        $userPermissions = [
-            'manage users',
-        ];
-
-        // Create all permissions
-        $allPermissions = array_unique(array_merge($adminPermissions, $userPermissions));
-
-        foreach ($allPermissions as $permission) {
-            Permission::firstOrCreate(['name' => $permission]);
-        }
 
         // Create roles and assign permissions
-        Role::firstOrCreate(['name' => 'admin'])->syncPermissions($adminPermissions);
-        Role::firstOrCreate(['name' => 'user'])->syncPermissions($userPermissions);
+        foreach ($rolesAndPermissions as $role => $permissions) {
+            foreach ($permissions as $permission) {
+                Permission::firstOrCreate(['name' => $permission]);
+            }
+
+            $role = Role::firstOrCreate(['name' => $role]);
+            $role->syncPermissions($permissions);
+        }
+
+        // Remove permissions that are not attached to a role
+        $permissions = Permission::all();
+
+        foreach ($permissions as $permission) {
+            if ($permission->roles->isEmpty()) {
+                $permission->delete();
+            }
+        }
 
         // Make sure that user "info@qpoly.nl" has the admin role
         $user = User::where('email', 'info@qpoly.nl')->first();
