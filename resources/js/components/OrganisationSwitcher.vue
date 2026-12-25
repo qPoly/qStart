@@ -5,10 +5,11 @@ import { switchMethod } from '@/routes/organisations';
 import { Organisation, User } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronsUpDown } from '@lucide/vue';
+import { computed } from 'vue';
 
 const page = usePage();
-const user = page.props.auth.user as User;
-const organisations = page.props.auth.organisations as Organisation[];
+const user = computed(() => page.props.auth.user as User);
+const organisations = computed(() => page.props.auth.organisations as Organisation[]);
 
 const { isMobile, state } = useSidebar();
 </script>

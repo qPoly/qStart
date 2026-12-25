@@ -5,6 +5,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { Building, LayoutGrid, Users } from '@lucide/vue';
+import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 import { can } from '@/composables/auth';
 import OrganisationSwitcher from './OrganisationSwitcher.vue';
@@ -13,9 +14,9 @@ import users from '@/routes/users';
 import organisations from '@/routes/organisations';
 
 const page = usePage();
-const user = page.props.auth.user;
+const user = computed(() => page.props.auth.user);
 
-const mainNavItems: NavItem[] = [
+const mainNavItems = computed<NavItem[]>(() => [
     {
         title: 'Dashboard',
         href: dashboard(),
@@ -26,12 +27,12 @@ const mainNavItems: NavItem[] = [
         href: users.index(),
         icon: Users,
     }] : [],
-    ...can('manage organisations') && !user.organisation?.id ? [{
+    ...can('manage organisations') && !user.value.organisation?.id ? [{
         title: 'Organisaties',
         href: organisations.index(),
         icon: Building,
     }] : [],
-];
+]);
 </script>
 
 <template>
