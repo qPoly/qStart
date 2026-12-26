@@ -38,19 +38,19 @@ defineOptions({
         </div>
 
         <Form :action="user ? update(user.id, { mergeQuery: {} }) : store({ mergeQuery: {} })" #default="{ errors, processing }" class="space-y-6">
-            <div class="space-y-2">
+            <div class="grid gap-2">
                 <Label for="name">Naam</Label>
                 <Input id="name" name="name" type="text" :default-value="user?.name" />
                 <InputError :message="errors.name" />
             </div>
 
-            <div class="space-y-2">
+            <div class="grid gap-2">
                 <Label for="email">E-mailadres</Label>
                 <Input id="email" name="email" type="email" autocomplete="off" :default-value="user?.email" />
                 <InputError :message="errors.email" />
             </div>
 
-            <div class="space-y-2">
+            <div class="grid gap-2">
                 <Label for="password">{{ user ? 'Nieuw wachtwoord (optioneel)' : 'Wachtwoord' }}</Label>
                 <Input id="password" name="password" type="password" autocomplete="new-password" />
                 <InputError :message="errors.password" />

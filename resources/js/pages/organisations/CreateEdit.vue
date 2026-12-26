@@ -53,13 +53,13 @@ const submit = () => {
         </div>
 
         <form @submit.prevent="submit()" class="space-y-6">
-            <div class="space-y-2">
+            <div class="grid gap-2">
                 <Label for="name">Naam</Label>
                 <Input id="name" name="name" type="text" v-model="form.name" />
                 <InputError :message="form.errors.name" />
             </div>
 
-            <div class="space-y-2">
+            <div class="grid gap-2">
                 <FileUpload v-model="form.logo_path" name="logo_path" />
                 <InputError class="mt-2" :message="form.errors.logo_path" />
             </div>
