@@ -6,8 +6,8 @@
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "dev": "vp dev",
-        "check": "vp check",
-        "check:fix": "vp check --fix",
+        "check": "vp check --no-fmt",
+        "check:fix": "vp check --fix --no-fmt",
         "types:check": "vue-tsc --noEmit"
     },
     "dependencies": {

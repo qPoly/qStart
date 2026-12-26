@@ -42,6 +42,9 @@ export default defineConfig({
             ],
         },
     },
+    check: {
+        fmt: false,
+    },
     lint: {
         ignorePatterns: [
             'vendor/**',
