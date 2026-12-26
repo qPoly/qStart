@@ -24,9 +24,3 @@ export type Auth = {
     organisations: Organisation[];
     user: User;
 };
-
-export type TwoFactorConfigContent = {
-    title: string;
-    description: string;
-    buttonText: string;
-};
